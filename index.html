@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Age Tape Generator</title>
+
+    <!-- Computes the cassette's scale/wrapper size before the cassette
+         is painted, so it never flashes at native 1000x1217 size first. -->
+    <script>
+        (function () {
+            function updateCassetteScale() {
+                var root = document.documentElement.style;
+
+                if (window.matchMedia("(max-width: 1100px)").matches) {
+                    root.setProperty("--cassette-scale", "");
+                    root.setProperty("--cassette-wrapper-width", "");
+                    return;
+                }
+
+                var availableHeight = window.innerHeight;
+                var maxCassetteWidth = Math.max(200, window.innerWidth - 520 - 24);
+                var heightScale = availableHeight / 1217;
+                var widthScale = maxCassetteWidth / 1000;
+                var scale = Math.min(heightScale, widthScale, 1);
+
+                root.setProperty("--cassette-scale", scale);
+                root.setProperty("--cassette-wrapper-width", (1000 * scale) + "px");
+            }
+
+            updateCassetteScale();
+            window.addEventListener("resize", updateCassetteScale);
+        })();
+    </script>
+
+    <link rel="icon" type="image/png" href="favicon.png">
+
+
+    <!-- ========================================
+         GOOGLE FONTS
+         Add/remove one font block per line below.
+    ========================================= -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Almendra&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Felipa&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jim+Nightshade&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kings&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quintessential&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tangerine:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Typekit Fonts -->
+
+    <link href="https://use.typekit.net/mzg2rzz.css" rel="stylesheet">
+
+
+
+    <!-- CSS -->
+
+    <!-- System.css Classic Mac OS Font & Styles -->
+    <link rel="stylesheet" href="system.css">
+
+    <!-- Custom CSS -->
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+</head>
+
+
+<body>
+
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute; left:-9999px; overflow:hidden;">
+        <filter id="vintage-gif-filter" x="-10%" y="-10%" width="120%" height="120%">
+            <feComponentTransfer>
+                <feFuncR type="discrete" tableValues="0.05 0.10 0.22 0.35 0.48 0.55 0.60 0.72 0.84 0.94" />
+                <feFuncG type="discrete" tableValues="0.05 0.10 0.22 0.35 0.48 0.55 0.60 0.72 0.84 0.94" />
+                <feFuncB type="discrete" tableValues="0.05 0.10 0.22 0.35 0.48 0.55 0.60 0.72 0.84 0.94" />
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <video class="visualizer-video" loop muted playsinline preload="metadata" aria-hidden="true">
+        <source src="assets/visualizer_morph_lo.mp4" type="video/mp4">
+    </video>
+    <div class="visualizer-noise" aria-hidden="true"></div>
+
+    <main>
+
+     <!--   <img class="logo-link" src="assets/logo-no-text.png" alt="New Age Tape Generator"> -->
+
+        <!-- ========================================
+             CASSETTE
+        ========================================= -->
+
+        <div class="cassette-wrapper">
+
+            <div class="cassette">
+
+                <video class="cassette-visualizer-video" loop muted playsinline preload="metadata" aria-hidden="true">
+                    <source src="assets/visualizer_morph2_lo.mp4" type="video/mp4">
+                </video>
+
+                <!-- BASE CASSETTE -->
+
+                <img
+                    class="cassette-template"
+                    src="assets/CassetteTapeBase.png"
+                    alt=""
+                >
+
+                <!-- ========================================
+                     ARTWORK AREA — 542 × 863
+                ========================================= -->
+
+                <div class="artwork-area">
+
+                    <div
+                        class="xerox-paper-overlay"
+                        id="xerox-paper-overlay"
+                        aria-hidden="true"
+                    ></div>
+
+                    <img
+                        class="texture texture-xerox-screen"
+                        id="texture-xerox-screen"
+                        src=""
+                        alt=""
+                    >
+
+                    <!-- GENERATED LAYOUT -->
+
+                    <div
+                        class="generated-layout"
+                        id="generated-layout"
+                    >
+                    </div>
+
+                    <!-- SCREEN TEXTURE -->
+
+                    <img
+                        class="texture texture-screen"
+                        id="texture-screen"
+                        src=""
+                        alt=""
+                    >
+
+                    <!-- MULTIPLY TEXTURE -->
+
+                    <img
+                        class="texture texture-multiply"
+                        id="texture-multiply"
+                        src=""
+                        alt=""
+                    >
+
+                    <!-- TOP SCREEN -->
+
+                    <img
+                        class="texture texture-top"
+                        src="assets/textures/top_screen.png"
+                        alt=""
+                    >
+
+                    <div class="artwork-conjuring" aria-live="polite">
+                        <img src="assets/loading.gif" alt="" aria-hidden="true">
+                        <span>CONJURING<span></span></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="controls-column">
+            <div class="controls-box">
+
+                <div class="window scale-down">
+                    <div class="title-bar">
+                        <h1 class="title">New Age Tape Generator</h1>
+                    </div>
+                    <div class="separator"></div>
+                    <ul role="menu-bar">
+                        <img class="menu-bar-logo" id="about-logo-btn" src="assets/logo_sm_gr.png" alt="New Age Tape Generator">
+                        <li role="menu-item" tabindex="0" aria-haspopup="true">
+                            Actions
+                        <ul role="menu">
+                            <li role="menu-item"><button id="menu-generate" class="btn btn-default">Generate</button></li>
+                            <li role="menu-item"><button id="menu-back-button" class="btn" disabled>Back</button></li>
+                            <li role="menu-item"><button id="menu-download-cover" class="btn" disabled>Download PNG</button></li>
+                            <li role="menu-item" class="divider"></li>
+                            <li role="menu-item"><a href="https://newagetapegenerator.atabook.org/" target="_blank" rel="noopener noreferrer">Sign Guestbook</a></li>
+                        </ul>
+                        </li>
+                        <li role="menu-item" tabindex="0" aria-haspopup="true">
+                            Options
+                        <ul role="menu">
+                            <li role="menu-item"><button id="auto-play-option" aria-pressed="false">Auto play next: Off</button></li>
+                            <li role="menu-item"><button id="visualizer-option" aria-pressed="true">Visualizer: On</button></li>
+                            <li role="menu-item"><button id="visualizer-style-option" aria-pressed="false">Visualizer: Rainbow</button></li>
+                            <li role="menu-item"><button id="mobile-fullscreen-option" aria-pressed="false">Full screen: Off</button></li>
+                        </ul>
+                        </li>
+                        <li role="menu-item" tabindex="0" aria-haspopup="true">
+                            About
+                        <ul role="menu">
+                            <li role="menu-item"><a id="quick-guide-link" href="#menu">Quick guide</a></li>
+                            <li role="menu-item"><a id="how-it-works-link" href="#menu">FAQ</a></li>
+                            <li role="menu-item"><a id="credits-link" href="#menu">Credits</a></li>
+                            <li role="menu-item" class="divider"></li>
+                            <li role="menu-item"><a id="contact-link" href="#menu">Contact</a></li>
+                        </ul>
+                        </li>
+                    </ul>
+                    <div class="separator"></div>
+                    <div class="window-pane">
+                        <div class="bottom-controls">
+                            <div class="track-details">
+                                <div>
+                                    <div class="generated-name" id="generated-name">Transcendent Blooms</div>
+                                    <div class="generated-artist" id="generated-artist">Karen Suzuki</div>
+                                </div>
+                                <button id="desktop-play-toggle" class="btn play-toggle" type="button" aria-label="Play" aria-pressed="false" disabled>
+                                    <svg class="play-toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+                                    <span class="play-toggle-label">PLAY</span>
+                                </button>
+                                <button id="mobile-play-toggle" class="btn play-toggle" type="button" aria-label="Play" aria-pressed="false" disabled>
+                                    <svg class="play-toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+                                    <span class="play-toggle-label">PLAY</span>
+                                </button>
+                            </div>
+                        <div class="control-actions">
+                            <button id="generate" class="btn btn-default">GENERATE</button>
+                            <button id="back-button" class="btn" disabled>BACK</button>
+                            <button id="download-cover" class="btn" disabled>Download PNG</button>
+                        </div>
+                        </div>
+ 
+                    </div>
+                    
+                </div>
+                <br>
+                <img class="tape-player-image is-disabled" src="assets/tape-player-still.gif" alt="Tape Player">
+                <div class="guestbook-promo">
+                    <a href="https://newagetapegenerator.atabook.org/" target="_blank" rel="noopener noreferrer"><img class="guestbook-image" src="assets/guestbook.gif" alt="Guestbook Icon"></a>
+                    <div class="guestbook-text">View or sign the <a href="https://newagetapegenerator.atabook.org/" target="_blank" rel="noopener noreferrer"><strong>Guestbook</strong>!</a></div>
+                    <div class="visitor-counter">
+                        You are visitor #<script type="text/javascript" src="https://counter.websiteout.com/js/19/6/1/0"></script>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+    </main>
+
+    <button id="mobile-fullscreen-exit" class="close mobile-fullscreen-exit" type="button" aria-label="Exit full screen" title="Exit full screen"></button>
+
+    <div id="quick-guide-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border quick-guide-window" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="quick-guide-close-btn" aria-label="Close"></button>
+                <span class="title">Quick Guide</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                <p>Welcome, Traveller.</p>
+                <p>Touch <strong>Generate</strong> to conjure unlimited fleeting sonic and visual compositions from the ether.</p>
+                <p>Select <strong>Auto Play Next Mode</strong> for an unending stream of inspiring sounds.</p>
+                <p>Click <strong>Download PNG</strong> to capture the album cover as a digital talisman.</p>
+                <p><em>NOTE TO iOS USERS: audio playback will be disabled if iPhone's Silent Mode is engaged. Enable ringer or use desktop version to listen.</em></p>
+                <section class="field-row" style="justify-content: flex-end; margin-top: 1rem;">
+                    <button id="quick-guide-ok-btn" class="btn btn-default" type="button">OK</button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="ios-audio-notice-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="ios-audio-notice-close-btn" aria-label="Close"></button>
+                <span class="title">iOS Audio Note</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                <p><em>NOTE TO iOS USERS: audio playback will be disabled if iPhone's Silent Mode is engaged. Enable ringer or use desktop version to listen.</em></p>
+                <section class="field-row" style="justify-content: flex-end; margin-top: 1rem;">
+                    <button id="ios-audio-notice-ok-btn" class="btn btn-default" type="button">OK</button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="how-it-works-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border how-it-works-window" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="how-it-works-close-btn" aria-label="Close"></button>
+                <span class="title">FAQ</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                <p><strong>Frequently Asked Questions</strong></p>
+                <p><strong>But why?</strong></p>
+                <p>I thought it’d be a fun way to create and release music, tackle an interesting web development challenge, and pay homage to the weird and wonderful world of New Age music from the 1970s to 1990s, when independent visionaries and petite bourgeois opportunists both released scores of truly brilliant and sometimes baffling musical releases that promised inner harmony, spiritual transcendence, altered mental states, physical relaxation, and artistic inspiration. It’s both a nostalgic exploration of the visual, discursive, and sonic formulas embodied by New Age music releases, as well as a playful experiment to answer the very New Agey question: what if I left the final creative decision making up to the Universe?</p>
+                <br>
+                <p><strong>Is this AI?</strong></p>
+                <p>No, just a website! New Age Tape Generator just uses JavaScript to randomly combine hundreds of variables according to weighted rules and probabilities.</p>
+                <p>In this way, it applies CSS styles and typographic variables to randomly selected artwork to create the album covers. Artwork and photos are drawn from images I curated from a number of 1990s stock image CD-ROMs preserved at the <a href="https://archive.org/" target="_blank">Internet Archive</a>. The various possibilities for words and layouts were written and designed by me. See credits page for links to the specific image libraries, and while you’re there, spend some time exploring the Internet Archive because it might be the greatest place on the internet.</p>
+                <p>Similarly, the music is randomly combined from over a hundred original melodic, rhythmic, and textural loops I created in Ableton Live that are arranged according to weighted rules coded in JavaScript and processed in real-time via the Web Audio API graph, which is a powerful JavaScript based system for synthesizing and processing audio in web browsers.</p>
+                <p>Because of the number of elements and variables, the number of potential unique combinations is basically limitless–likely in the trillions or quadrillions. So each time you hit the generate button you’re creating a snowflake.</p>
+                <br>
+                <p><strong>So no AI?</strong></p>
+                <p>For full AI transparency: I used GitHub Copilot (a coding assistant that comes packaged with my coding software) to assist me on the coding side, especially the complex Javascript.</p>
+                <br>
+                <p><strong>Where can I learn about or listen to the kind of New Age cassette releases that inspired this site?</strong></p>
+                <p>This incredible New Age cassette YouTube channel: <a href="https://www.youtube.com/@soundsofthedawn" target="_blank">Sounds of the Dawn</a></p>
+                <p>This article over at <a href="https://www.perfectcircuit.com/signal/new-age-music-history" target="_blank">Perfect Circuit</a></p>
+                <p>This 1989 article by Steven Halpern from the New Age Music Guide by PJ Birosik (pdf): <a href="https://newagemusic.guide/wp-content/uploads/2023/06/Notes-on-New-Age-Music-by-Steven-Halpern.pdf" target="_blank">Notes on New Age Music by Steven Halpern</a></p>
+                <p>Check out these vinyl reissues by the <a href="https://numerogroup.com/collections/necessary-new-age?filter.p.tag=format%3ADigital&filter.p.tag=format%3ACassette&filter.p.tag=format%3ACD&filter.p.tag=format%3A45&filter.p.tag=format%3ALP&filter.p.tag=format%3ABoxset&filter.p.tag=format%3ABook&page=1" target="_blank">Numero Group</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border contact-window" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="contact-close-btn" aria-label="Close"></button>
+                <span class="title">Contact</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                <p>If you have any questions, feedback, or collaboration inquiries, please fill out the form below:</p>
+                <form action="mailto:adamwaito@gmail.com" method="post" enctype="text/plain">
+                    <p>
+                        <label for="contact-name">Name</label><br>
+                        <input type="text" id="contact-name" name="name" style="width: 100%; margin-top: 4px;">
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <label for="contact-email">Email</label><br>
+                        <input type="email" id="contact-email" name="email" style="width: 100%; margin-top: 4px;">
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <label for="contact-message">Message</label><br>
+                        <textarea id="contact-message" name="message" rows="5" style="width: 100%; margin-top: 4px; border: 1.5px solid var(--secondary); font-family: Chicago_12; font-size: 18px; padding-left: 5px; resize: vertical;"></textarea>
+                    </p>
+                    <p style="margin-top: 10px;">
+                        <button type="submit" class="btn btn-default">Send</button>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+        <div id="credits-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border credits-window" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="credits-close-btn" aria-label="Close"></button>
+                <span class="title">Credits</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                        New Age Tape Generator was designed and developed by <a href="http://adamwaitoiscool.com">Adam Waito</a>, who also composed and produced the musical and sound design components. He also releases music under the moniker <a href="http://sparklingwater.life">Sparkling Water</a>.<br><br>
+                        Album artwork images were sourced from the following archived stock image CD-ROM collections via the Internet Archive:<br>
+                        - Free Digital Photo 100 - Minamo by TESMIC SYSTEMS Inc. 1997: <a href="https://archive.org/details/free-digital-photo-100-minamo-30">Link</a><br>
+                        - HFS Photo Material 19 - Wave 1 1996: <a href="https://archive.org/details/hfs-photo-material-26">Link</a><br>
+                        - Image Land - Tree Vol.1 1995: <a href="https://archive.org/details/image-land-tree-vol1">Link</a><br>
+                        - Image Land - Twilight Vol.1 1995: <a href="https://archive.org/details/image-land-twilight-1">Link</a><br>
+                        - Material Dictionary 150: CG Backgrounds - Human Technologies 2005: <a href="https://archive.org/details/MaterialDictionary150CGBackgroundsHumanTechnologies">Link</a><br>
+                        - Material Dictionary 178: Eco Images - Greenery, Water & Air 2006: <a href="https://archive.org/details/MaterialDictionary178EcoImagesGreeneryWaterAir">Link</a><br>
+                        - MIXA IMAGE LIBRARY Vol.1 - Sea and Sky Brilliant Collection 1994: <a href="https://archive.org/details/mixa-1-sea-and-sky">Link</a><br>
+                        - MIXA IMAGE LIBRARY Vol.51 - North Land 1998: <a href="https://archive.org/details/mixa-51-north-land">Link</a><br>
+                        - MIXA IMAGE LIBRARY Vol. 52 - Design of Water 1999: <a href="https://archive.org/details/mixa-52-design-of-water">Link</a><br>
+                        - MIXA PRO - Images Of Light 1997: <a href="https://archive.org/details/mixa-pro-images-of-light">Link</a><br>
+                        - Royalty Free 3D Computer Graphic Vol. 11 by KHN Corporation Japan 1997: <a href="https://archive.org/details/KHN-3DGraphic11">Link</a><br>
+                        - Wraptures Volume Two (PNG format) by Form and Function 1993: <a href="https://archive.org/details/wraptures-volume-two-png">Link</a>
+                </div>
+            <section class="field-row" style="justify-content: flex-end; margin-top: 1rem;">
+            </section>
+        </div>
+        </div>
+    </div>
+
+    <div id="about-overlay" class="modal-overlay">
+        <div class="window alert-box outer-border about-window" style="width:30rem;">
+            <div class="title-bar">
+                <button class="close" id="about-close-btn" aria-label="Close"></button>
+                <span class="title">About this Website</span>
+            </div>
+            <div class="separator"></div>
+            <div class="window-pane">
+                <div class="about-columns">
+                    <div class="about-left">
+                        <img src="assets/logo_md_gr.png" alt="New Age Tape Generator" class="about-logo">
+
+                    </div>
+                    <div class="about-right">
+                        <p><strong>New Age Tape Generator</strong></p>
+                        <p>1.0.0-beta.1</p>
+                        <p>© Adam Waito 2026</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="audio.js"></script>
+    <script src="script.js"></script>
+
+
+</body>
+
+</html>

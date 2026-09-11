@@ -1,0 +1,10 @@
+[build]
+  command = "true"
+  publish = "."
+
+# Artwork/textures/stickers are content-stable; cache them long-term so
+# repeat visits load instantly from disk instead of re-fetching.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
