@@ -169,7 +169,6 @@ let hissSourceNode = null;
 
 const bufferCache = new Map();
 const bufferLoadPromises = new Map();
-const reversedBufferCache = new Map();
 
 let activeSources = [];
 let activeGainNodes = [];
@@ -389,7 +388,7 @@ function applyTapeFxParameters() {
     // 1. Reverb Dry/Wet parameters
     if (reverbDryGain && reverbWetGain) {
         if (isWashyReverb) {
-            // Washy Reverb mode: 65% dry mix, 45% wet reverberant space
+            // Washy Reverb mode: 45% dry mix, 65% wet reverberant space
             reverbDryGain.gain.value = 0.45;
             reverbWetGain.gain.value = 0.65;
         } else {
@@ -515,27 +514,18 @@ function startCrossfadedLoop(buffer, playbackRate, destination, startTime = audi
 }
 
 
-function getReversedAudioBuffer(ctx, buffer, filePath) {
-    if (reversedBufferCache.has(filePath)) {
-        return reversedBufferCache.get(filePath);
-    }
+const reverbSendLevels = {
+    pad: 0.85, arp: 0.75, melody: 0.75, fx: 0.8,
+    perc: 0.35, bass: 0.15
+};
 
-    const reversed = ctx.createBuffer(
-        buffer.numberOfChannels,
-        buffer.length,
-        buffer.sampleRate
-    );
+function connectToBuses(node, category) {
+    node.connect(reverbDryGain);
 
-    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-        const inputData = buffer.getChannelData(channel);
-        const outputData = reversed.getChannelData(channel);
-        for (let i = 0, j = buffer.length - 1; i < buffer.length; i++, j--) {
-            outputData[i] = inputData[j];
-        }
-    }
-
-    reversedBufferCache.set(filePath, reversed);
-    return reversed;
+    const reverbSendGain = audioCtx.createGain();
+    reverbSendGain.gain.value = reverbSendLevels[category] ?? 0.75;
+    node.connect(reverbSendGain);
+    reverbSendGain.connect(reverbConvolver);
 }
 
 
@@ -671,20 +661,11 @@ function generateAudioSelection() {
                 shouldFadeIn = Math.random() < 0.25; // 25% chance for arp
             }
 
-            let halfSpeed = false;
-            let reverse = false;
-            if (category === "melody, arp") {
-                halfSpeed = Math.random() < 0.5; // 50% chance for melody half speed
-                reverse = Math.random() < (1 / 8); // 1 in 8 chance for melody reverse
-            }
-
             newSelection.push({
                 category,
                 file: chosenStat.file,
                 fullPath: chosenStat.fullPath,
-                fadeIn: shouldFadeIn,
-                halfSpeed: halfSpeed,
-                reverse: reverse
+                fadeIn: shouldFadeIn
             });
         }
     });
@@ -796,18 +777,11 @@ async function startPlayback() {
 
         const trackInfo = currentSelectedTracks[idx];
 
-        let playbackBuffer = buffer;
-        if (trackInfo && trackInfo.reverse && buffer) {
-            playbackBuffer = getReversedAudioBuffer(ctx, buffer, trackInfo.fullPath);
-        }
-
-        const trackRate = trackInfo && trackInfo.halfSpeed ? currentPlaybackRate * 0.5 : currentPlaybackRate;
-
         const trackGain = ctx.createGain();
         const targetGain = 0.8;
 
         if (trackInfo && trackInfo.fadeIn) {
-            const loopDuration = (buffer.duration - LOOP_START_OFFSET) / trackRate;
+            const loopDuration = (buffer.duration - LOOP_START_OFFSET) / currentPlaybackRate;
             trackGain.gain.setValueAtTime(0, now);
             trackGain.gain.linearRampToValueAtTime(targetGain, now + loopDuration);
         } else {
@@ -823,18 +797,9 @@ async function startPlayback() {
             lastNode = panner;
         }
 
-        lastNode.connect(reverbDryGain);
+        connectToBuses(lastNode, trackInfo ? trackInfo.category : undefined);
 
-        if (trackInfo && trackInfo.category !== "perc" && trackInfo.category !== "bass") {
-            const reverbSendGain = ctx.createGain();
-            reverbSendGain.gain.value = 0.75;
-            lastNode.connect(reverbSendGain);
-            reverbSendGain.connect(reverbConvolver);
-        } else {
-            lastNode.connect(reverbConvolver);
-        }
-
-        const source = startCrossfadedLoop(playbackBuffer, trackRate, trackGain, now);
+        const source = startCrossfadedLoop(buffer, currentPlaybackRate, trackGain, now);
         if (!source) return;
         activeGainNodes.push(trackGain);
         activeTrackNodes.push({
@@ -844,7 +809,7 @@ async function startPlayback() {
             file: trackInfo ? trackInfo.file : "unknown",
             fullPath: trackInfo ? trackInfo.fullPath : "unknown",
             buffer,
-            playbackRate: trackRate,
+            playbackRate: currentPlaybackRate,
             isExtraLayer: false,
             baseGainValue: targetGain
         });
@@ -1152,8 +1117,7 @@ async function addExtraLayerTrack() {
 
         trackGain.connect(panner);
         panner.connect(highpass);
-        highpass.connect(reverbDryGain);
-        highpass.connect(reverbConvolver);
+        connectToBuses(highpass, category);
 
         const source = startCrossfadedLoop(buffer, currentPlaybackRate, trackGain);
         if (!source) return;
@@ -1198,8 +1162,7 @@ async function addAdditionalLayerTrack() {
         panner.pan.value = Math.random() * 0.8 - 0.4;
 
         trackGain.connect(panner);
-        panner.connect(reverbDryGain);
-        panner.connect(reverbConvolver);
+        connectToBuses(panner, category);
 
         const source = startCrossfadedLoop(buffer, currentPlaybackRate, trackGain);
         if (!source) return;

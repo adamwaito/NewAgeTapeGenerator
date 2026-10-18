@@ -148,6 +148,14 @@ main {
 .guestbook-image {
     width: auto;
     height: 40px;
+    cursor: pointer;
+}
+
+.javascript-image {
+    width: auto;
+    height: 35px;
+    margin-left: 20px;
+    cursor: pointer;
 }
 
 .guestbook-promo {
@@ -262,6 +270,7 @@ h1 {
     color: var(--secondary);
     font-weight: 200;
     text-align: center;
+    margin-top: 6px;
   
 }
 
@@ -270,7 +279,7 @@ h1 {
     color: var(--secondary);
     font-weight: 200;
     text-align: center;
-    margin-top: 14px;
+    margin-top: 6px;
   
 }
 
@@ -1665,7 +1674,8 @@ ul[role="menu-bar"] > [role="menu-item"].menu-open > ul[role="menu"] {
         display: none;
     }
 
-    .guestbook-image {
+    .guestbook-image,
+    .javascript-image {
         display: none;
     
 }
@@ -1676,7 +1686,8 @@ ul[role="menu-bar"] > [role="menu-item"].menu-open > ul[role="menu"] {
 
     .guestbook-text,
     .visitor-counter,
-    .guestbook-image {
+    .guestbook-image,
+    .javascript-image {
         display: none;
     }
 
