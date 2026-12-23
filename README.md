@@ -2,9 +2,7 @@
 
 ![New Age Tape Generator logo](assets/logo.png)
 
-A browser toy that makes a new imaginary New Age cassette every time you press **Generate**: a cover, an artist, a title and a soundtrack, all assembled at random. It's a tribute to the odd and often lovely New Age tapes released from the 1970s to the 1990s.
-
-No AI is involved. It's plain HTML, CSS and JavaScript that combine hundreds of hand-made pieces using weighted random rules.
+New Age Tape Generator is a random weighted probability music and album title/artist/cover art generator, music player, and visualizer that uses JavaScript (not AI!) to randomly combine hundreds of variables according to weighted rules and probabilities. In this way, it applies CSS styles and typographic variables to randomly selected artwork to create the album covers. All of the music and sound were created by me in Ableton Live, and artwork and photos are drawn from images I curated from a number of 1990s stock image CD-ROMs preserved at the Internet Archive. The various possibilities for combinations of words, layouts, fonts, effects, etc were written and designed by me. I used GitHub Copilot and Claude Code as coding assistants, especially with the JavaScript/Web Audio API stuff. 
 
 ## Features
 
